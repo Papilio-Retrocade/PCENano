@@ -32,6 +32,7 @@ module sd_card # (
    
     // export sd image size   
     output reg [23:0] image_size,
+    output reg [7:0]  image_target,   // PCENano: file selector index of the mounted image
     output reg		  image_mounted,
 
     // read sector command interface (sync with clk), this once was
@@ -220,6 +221,7 @@ always @(posedge clk, negedge rstn) begin
       rstart_int <= 1'b0;
       wstart_int <= 1'b0;
       image_size <= 24'd0;
+      image_target <= 8'd0;
       image_mounted <= 1'b0;
       direct_start_we <= 1'b0;
       dinb_we <=1'b0;
@@ -411,7 +413,7 @@ always @(posedge clk, negedge rstn) begin
 			if(command == 8'd4) begin
 			   // MCU reports that some image has been inserted. If
 			   // the image size is 0, then no image is inserted
-			   // if(byte_cnt == 4'd0) image_target <= data_in;
+			   if(byte_cnt == 4'd0) image_target <= data_in;   // PCENano: was commented out
 			   // byte_cnt == 4'd1: bits 31:24 are ignored
 			   if(byte_cnt == 4'd2) image_size[23:16] <= data_in;
 			   if(byte_cnt == 4'd3) image_size[15:8]  <= data_in;

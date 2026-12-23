@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PC Engine / TurboGrafx-16 / SuperGrafx for the Papilio Retrocade -->
+<config name="PCE" version="0">
+  <actions>
+    <action name="init">
+      <set id="R" value="1"/>
+    </action>
+    <action name="ready">
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset">
+      <set id="R" value="1"/>
+      <delay ms="10"/>
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset_hide">
+      <link action="reset"/>
+      <hide/>
+    </action>
+    <action name="hide">
+      <hide/>
+    </action>
+  </actions>
+
+  <menu label="PC Engine">
+    <fileselector label="Load HuCard" ext="pce;bin" index="0" action="hide"/>
+    <fileselector label="Load SuperGrafx" ext="sgx" index="1" action="hide"/>
+    <menu label="Settings">
+      <list label="Pad:" id="P" default="0">
+        <listentry label="2 button" value="0"/>
+        <listentry label="6 button" value="1"/>
+        <listentry label="SF2" value="2"/>
+      </list>
+      <list label="Sprites:" id="L" default="0">
+        <listentry label="16 per line" value="0"/>
+        <listentry label="32 per line" value="1"/>
+      </list>
+      <list label="Scanlines:" id="C" default="0">
+        <listentry label="Off" value="0"/>
+        <listentry label="25%" value="1"/>
+        <listentry label="50%" value="2"/>
+        <listentry label="100%" value="3"/>
+      </list>
+      <list label="Zoom:" id="Z" default="1">
+        <listentry label="Integer" value="0"/>
+        <listentry label="Stretch" value="1"/>
+        <listentry label="Smooth" value="2"/>
+      </list>
+      <list label="Volume:" id="V" default="10">
+        <listentry label="0" value="0"/>
+        <listentry label="2" value="2"/>
+        <listentry label="4" value="4"/>
+        <listentry label="6" value="6"/>
+        <listentry label="8" value="8"/>
+        <listentry label="10" value="10"/>
+      </list>
+      <list label="Buttons:" id="S" default="1">
+        <listentry label="XY/AB" value="0"/>
+        <listentry label="YX/BA" value="1"/>
+      </list>
+    </menu>
+    <button label="Reset" action="reset_hide"/>
+  </menu>
+</config>

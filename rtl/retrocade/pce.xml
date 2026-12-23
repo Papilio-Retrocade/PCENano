@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- PC Engine / TurboGrafx-16 / SuperGrafx for the Papilio Retrocade -->
 <config name="PCE" version="0">
+  <!-- list values must be 0,1,2,... in order: Companion sends the entry number -->
   <actions>
     <action name="init">
       <set id="R" value="1"/>
@@ -48,10 +49,15 @@
       </list>
       <list label="Volume:" id="V" default="10">
         <listentry label="0" value="0"/>
+        <listentry label="1" value="1"/>
         <listentry label="2" value="2"/>
+        <listentry label="3" value="3"/>
         <listentry label="4" value="4"/>
+        <listentry label="5" value="5"/>
         <listentry label="6" value="6"/>
+        <listentry label="7" value="7"/>
         <listentry label="8" value="8"/>
+        <listentry label="9" value="9"/>
         <listentry label="10" value="10"/>
       </list>
       <list label="Buttons:" id="S" default="1">

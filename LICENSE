@@ -12,7 +12,7 @@ What this means for the files in this repository:
     rtl/mdtang and the MiSTle companion files) stay under that licence, which is
     GPL-compatible.
   * The PC Engine console VHDL (rtl/pce, derived from mist-devel/TurboGrafx16_FPGA
-    by Gyurco and contributors) carries no licence header upstream. It is
+   ) carries no licence header upstream. It is
     redistributed here unchanged in that respect, and combined into a GPL-3.0
     work. If you are an author of that code and want something different,
     please open an issue.
@@ -20,7 +20,7 @@ What this means for the files in this repository:
     either; its Tang Nano 20K glue is kept with its original authorship.
   * The Retrocade-specific files (rtl/retrocade, constraints/retrocade, the
     Companion link) are GPL-3.0, partly derived from MiSTle-Dev/snescore
-    (Till Harbaum, nand2mario and others) and Papilio-Retrocade/snescore.
+    (see the headers of the copied files) and Papilio-Retrocade/snescore.
 
 No commercial ROMs, BIOS images or other copyrighted game data are, or may be,
 part of this repository.

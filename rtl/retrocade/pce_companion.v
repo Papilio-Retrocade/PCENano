@@ -154,6 +154,7 @@ wire [7:0]  image_target;
 wire        image_mounted;
 
 wire        sd_rd;
+wire        sd_drive;
 wire [31:0] sd_sector;
 wire        sd_busy;
 wire        sd_done;
@@ -169,6 +170,7 @@ pce_loader loader (
   .image_size(image_size),
   .image_target(image_target),
   .sd_rd(sd_rd),
+  .sd_drive(sd_drive),
   .sd_sector(sd_sector),
   .sd_busy(sd_busy),
   .sd_done(sd_done),
@@ -212,6 +214,7 @@ sd_card #(
     .image_target(image_target),
 
     .rstart(sd_rd),
+    .rdrive(sd_drive),
     .wstart(1'b0),
     .rsector(sd_sector),
     .rbusy(sd_busy),

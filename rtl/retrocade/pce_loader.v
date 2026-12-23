@@ -25,6 +25,7 @@ module pce_loader (
     input  wire [23:0] image_size,
     input  wire [7:0]  image_target,
     output reg         sd_rd,
+    output wire        sd_drive,
     output reg  [31:0] sd_sector,
     input  wire        sd_busy,
     input  wire        sd_done,
@@ -61,6 +62,7 @@ reg [23:0] remaining;        // bytes still to write
 reg [22:0] wr_ptr;
 reg [8:0]  idx;
 reg [7:0]  tgt;
+assign sd_drive = tgt[0];
 
 reg [7:0] sbuf [0:511];
 reg [7:0] sbuf_q;

@@ -41,6 +41,7 @@ module sd_card # (
     // the core tries to use to physical ones inside the file system
     // of the sd card
 	input			  rstart,
+    input             rdrive,   // PCENano: drive (file selector index 0/1) the request is for
     input			  wstart, 
     input [31:0]	  rsector,
     output			  rbusy,   //        busy and done are valid
@@ -343,7 +344,7 @@ always @(posedge clk, negedge rstn) begin
 			   // the core wants to write or to read
 
 			   // only forward request if direct_enable has not been enabled by MCU
-			   if(byte_cnt == 4'd0) data_out <= direct_enable?8'h00:(rstart | wstart);
+			   if(byte_cnt == 4'd0) data_out <= direct_enable?8'h00:((rstart | wstart) ? (rdrive ? 8'h02 : 8'h01) : 8'h00);
 			   if(byte_cnt == 4'd1) data_out <= rsector[31:24];
 			   if(byte_cnt == 4'd2) data_out <= rsector[23:16];
 			   if(byte_cnt == 4'd3) data_out <= rsector[15: 8];

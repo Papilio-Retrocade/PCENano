@@ -265,6 +265,7 @@ signal CPU_PRE_RD	: std_logic;
 signal CPU_PRE_WR	: std_logic;
 signal CD_RAM_CS_N: std_logic;
 signal CD_BRAM_EN	: std_logic;
+signal NOCD_BRAM_LOCK	: std_logic := '1';
 signal AC_RAM_CS_N_ROM: std_logic := '0';
 
 signal BORDER		: std_logic;
@@ -856,7 +857,24 @@ generate_NOCD: if (CD_SUPPORT = 0) generate begin
 	CD_SEL_N    <= '1';
 	CD_IRQ_N    <= '1';
 	CD_RAM_CS_N <= '1';
-	CD_BRAM_EN  <= '0';
+	-- Backup RAM stays: the 2 KB BRM at $F7 is unlocked by a write of bit 7 to
+	-- $1807 and locked by a read of $1803, exactly as in cd.vhd (it was tied off
+	-- here, so nothing could reach the RAM and synthesis removed it).
+	process( CLK ) begin
+		if rising_edge( CLK ) then
+			if RESET_N = '0' then
+				NOCD_BRAM_LOCK <= '1';
+			elsif CPU_CE = '1' and CPU_A(20 downto 8) = "1111111111000" then
+				-- $FF:18xx
+				if CPU_WR_N = '0' and CPU_A(7 downto 0) = x"07" and CPU_DO(7) = '1' then
+					NOCD_BRAM_LOCK <= '0';
+				elsif CPU_RD_N = '0' and CPU_A(7 downto 0) = x"03" then
+					NOCD_BRAM_LOCK <= '1';
+				end if;
+			end if;
+		end if;
+	end process;
+	CD_BRAM_EN  <= not NOCD_BRAM_LOCK;
 
 	ADRAM_A     <= (others => '0');
 	ADRAM_DI    <= (others => '0');

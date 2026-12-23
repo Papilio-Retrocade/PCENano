@@ -23,8 +23,8 @@
   </actions>
 
   <menu label="PC Engine">
-    <fileselector label="Load HuCard" ext="pce;bin" index="0" action="hide"/>
-    <fileselector label="Load SuperGrafx" ext="sgx" index="1" action="hide"/>
+    <fileselector label="Load HuCard" ext="pce;bin" index="0" dir="/roms/pce" action="hide"/>
+    <fileselector label="Load SuperGrafx" ext="sgx" index="1" dir="/roms/pce" action="hide"/>
     <menu label="Settings">
       <list label="Pad:" id="P" default="0">
         <listentry label="2 button" value="0"/>

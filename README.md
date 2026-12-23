@@ -549,3 +549,15 @@ Run the available simulations from the repository root:
 ## 8. Support
 
 * Tips are welcome : https://ko-fi.com/tawyy
+
+---
+
+## Papilio Retrocade
+
+The `retrocade` build runs the same core on the Papilio Retrocade (Tang Primer 20K plus ESP32-S3 running
+FPGA-Companion). Build with `gw_sh tools/build_retrocade.tcl`; the bitstream is `impl/pnr/pce_retrocade.bin`.
+Load it with the Papilio Loader. Games (`.pce`, `.sgx`) come from the SD card through the Companion menu;
+the menu starts in `/roms/pce` when the Companion supports the `dir` attribute (FPGA-Companion after v2.2.11).
+
+Known limits: backup RAM lasts until power-off or a bitstream reload (no SD save yet); the "32 sprites per line"
+setting has no visible effect; CD-ROM is not included; pad modes were not tested with a physical pad.

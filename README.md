@@ -571,8 +571,8 @@ Branch `retrocade-sega8`. Build with `gw_sh tools/build_retrocade_sega8.tcl`; th
 Status: bench-tested from SRAM with PCEGT's diagnostic cartridges only (GG test cart at LCD 3x, SMS test cart
 at 640 wide, HDMI colour bars with no cartridge). Real games, sound, Pause and the Board overrides are not
 yet bench-tested. The menu offers Game Gear cartridge (`.gg`), Master System cartridge (`.sms .sg .bin`),
-Board (auto or one of 26 mappers), GG zoom (LCD 3x or full frame), Scanlines, Volume and Reset. Choose the
-Board and press Reset before loading trouble-shooting; Codemasters carts are detected automatically and a
+Board (auto or one of 26 mappers), GG zoom (LCD 3x or full frame), Scanlines, Volume and Reset. Set the
+Board, then press Reset, if a game needs it; Codemasters carts are detected automatically and a
 512-byte copier header is skipped.
 
 Resources (Retrocade build): logic about 8.8k / 20.7k, BSRAM 46 / 46, 16-bit SDRAM single channel read path

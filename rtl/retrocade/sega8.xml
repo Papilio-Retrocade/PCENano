@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Game Gear and Master System for the Papilio Retrocade -->
+<config name="Sega8" version="0">
+  <!-- list values must be 0,1,2,... in order: Companion sends the entry number -->
+  <actions>
+    <action name="init">
+      <set id="R" value="1"/>
+    </action>
+    <action name="ready">
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset">
+      <set id="R" value="1"/>
+      <delay ms="10"/>
+      <set id="R" value="0"/>
+    </action>
+    <action name="reset_hide">
+      <link action="reset"/>
+      <hide/>
+    </action>
+    <action name="hide">
+      <hide/>
+    </action>
+  </actions>
+
+  <menu label="Sega 8-bit">
+    <fileselector label="Game Gear cartridge" ext="gg" index="0" dir="/roms/gamegear" action="hide"/>
+    <fileselector label="Master System cartridge" ext="sms;sg;bin" index="1" dir="/roms/sms" action="hide"/>
+    <menu label="Settings">
+      <list label="Board:" id="B" default="0">
+        <listentry label="Auto" value="0"/>
+        <listentry label="Sega" value="1"/>
+        <listentry label="Codemasters" value="2"/>
+        <listentry label="Korean" value="3"/>
+        <listentry label="Korean MSX 8K" value="4"/>
+        <listentry label="EEPROM (93C46)" value="5"/>
+        <listentry label="SMS-mode GG" value="6"/>
+        <listentry label="None (up to 48K)" value="7"/>
+        <listentry label="Korean v2" value="8"/>
+        <listentry label="Korean v2, SMS-mode GG" value="9"/>
+        <listentry label="Korean Nemesis" value="10"/>
+        <listentry label="Janggun" value="11"/>
+        <listentry label="4 PAK All Action" value="12"/>
+        <listentry label="Hi-Com" value="13"/>
+        <listentry label="Multi 32K" value="14"/>
+        <listentry label="Korean 188 in 1" value="15"/>
+        <listentry label="Seo Jin" value="16"/>
+        <listentry label="Multi 16K/32K v1" value="17"/>
+        <listentry label="Multi 16K/32K v2" value="18"/>
+        <listentry label="Multi 2x16K v1" value="19"/>
+        <listentry label="Multi 2x16K v2" value="20"/>
+        <listentry label="Multi 32K/16K" value="21"/>
+        <listentry label="Multi 8K" value="22"/>
+        <listentry label="Zemina 4x8K" value="23"/>
+        <listentry label="Zemina 16K/32K" value="24"/>
+        <listentry label="Hwasung" value="25"/>
+        <listentry label="Korean MSX 16K" value="26"/>
+      </list>
+      <list label="GG zoom:" id="Z" default="0">
+        <listentry label="LCD 3x" value="0"/>
+        <listentry label="Full frame" value="1"/>
+      </list>
+      <list label="Scanlines:" id="C" default="0">
+        <listentry label="Off" value="0"/>
+        <listentry label="25%" value="1"/>
+        <listentry label="50%" value="2"/>
+        <listentry label="100%" value="3"/>
+      </list>
+      <list label="Volume:" id="V" default="10">
+        <listentry label="0" value="0"/>
+        <listentry label="1" value="1"/>
+        <listentry label="2" value="2"/>
+        <listentry label="3" value="3"/>
+        <listentry label="4" value="4"/>
+        <listentry label="5" value="5"/>
+        <listentry label="6" value="6"/>
+        <listentry label="7" value="7"/>
+        <listentry label="8" value="8"/>
+        <listentry label="9" value="9"/>
+        <listentry label="10" value="10"/>
+      </list>
+    </menu>
+    <button label="Reset" action="reset_hide"/>
+  </menu>
+</config>

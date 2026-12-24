@@ -561,3 +561,26 @@ the menu starts in `/roms/pce` when the Companion supports the `dir` attribute (
 
 Known limits: backup RAM lasts until power-off or a bitstream reload (no SD save yet); the "32 sprites per line"
 setting has no visible effect; CD-ROM is not included; pad modes were not tested with a physical pad.
+
+### Retrocade: Game Gear / Master System (Sega 8-bit)
+
+Branch `retrocade-sega8`. Build with `gw_sh tools/build_retrocade_sega8.tcl`; the bitstream is
+`impl/pnr/sega8_retrocade.bin`. Top: `rtl/retrocade/top_retrocade_sega8.sv`, pin check: `tools/check_pins.py`
+(papilio-works) reports all 54 ports constrained.
+
+Status: bench-tested from SRAM with PCEGT's diagnostic cartridges only (GG test cart at LCD 3x, SMS test cart
+at 640 wide, HDMI colour bars with no cartridge). Real games, sound, Pause and the Board overrides are not
+yet bench-tested. The menu offers Game Gear cartridge (`.gg`), Master System cartridge (`.sms .sg .bin`),
+Board (auto or one of 26 mappers), GG zoom (LCD 3x or full frame), Scanlines, Volume and Reset. Choose the
+Board and press Reset before loading trouble-shooting; Codemasters carts are detected automatically and a
+512-byte copier header is skipped.
+
+Resources (Retrocade build): logic about 8.8k / 20.7k, BSRAM 46 / 46, 16-bit SDRAM single channel read path
+at 26.87 MHz with the chip clock at 180 degrees. Known issue: two clk_serial recovery violations
+(about -0.87 ns) on the OSER10 reset; HDMI works on the bench.
+Saves: cartridge RAM lives in block RAM, so it survives a console reset but not power-off or a new core load.
+
+Licence: the combined core is GPL-3.0 because of JT89 (GPL-3.0). The T80 BSD-style notice is kept in its
+source. The VDP files carry no licence header, the same as upstream smstang. Sources: nand2mario/smstang
+(T80, VDP, JT89, glue), dsayphen/PCEGT_TangNano (`sega8_machine`, mappers, EEPROM), Till Harbaum's
+FPGA-Companion and MiSTle for the Companion link. No game ROMs are included.

@@ -9,6 +9,7 @@ module sega8_machine #(
     output wire rom_rd,
     input wire [7:0] rom_data,
     input wire rom_ready,
+    output wire ram_clearing,      // high while a new cartridge wipes the cartridge RAM (hold reset)
     output wire pixel_ce,
     output reg [8:0] x, y,
     output reg [23:0] rgb,
@@ -324,13 +325,22 @@ module sega8_machine #(
         wire [14:0] save_addr = mapper == CODEMASTERS ? {2'b0, addr[12:0]} :
                                 {ram_page && !work_sel, addr[13:0]};
         reg [7:0] q;
+        // A new cartridge (media_change) wipes the cartridge RAM: one pass over every address with
+        // zeros, while ram_clearing holds the console in reset. A console Reset keeps the contents.
+        reg [CART_RAM_BITS:0] sw_addr = 0;
+        wire sweeping = media_change && !sw_addr[CART_RAM_BITS];
+        wire [CART_RAM_BITS-1:0] mem_addr = sweeping ? sw_addr[CART_RAM_BITS-1:0] : save_addr[CART_RAM_BITS-1:0];
         always @(posedge clk) begin
-            if (save_write && wr) mem[save_addr[CART_RAM_BITS-1:0]] <= cpu_out;
-            q <= mem[save_addr[CART_RAM_BITS-1:0]];
+            if (!media_change) sw_addr <= 0;
+            else if (!sw_addr[CART_RAM_BITS]) sw_addr <= sw_addr + 1'b1;
+            if (sweeping || (save_write && wr)) mem[mem_addr] <= sweeping ? 8'h00 : cpu_out;
+            q <= mem[mem_addr];
         end
         assign save_data = q;
+        assign ram_clearing = sweeping;
     end else begin : no_cart_ram
         assign save_data = 8'hff;
+        assign ram_clearing = 1'b0;
     end endgenerate
 
     // A one-master-clock cache response can arrive between two Z80 enables.

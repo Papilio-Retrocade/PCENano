@@ -194,7 +194,8 @@ function [7:0] board_code(input [4:0] entry, input cm);
 endfunction
 
 assign running = resetn && sdram_init_done && image_valid && !loading;
-wire console_reset = !running || game_reset;
+wire ram_clearing;                       // a new cartridge is wiping the cartridge RAM
+wire console_reset = !running || game_reset || ram_clearing;
 
 // The board and the console type are latched while the console is in reset
 // (press Reset in the menu after changing Board).
@@ -227,7 +228,7 @@ wire signed [15:0] audio_left, audio_right;
 
 sega8_machine machine (
     .clk(mclk), .reset(console_reset), .gg(gg_l), .pause(1'b0),
-    .mapper(mapper_l[4:0]), .media_change(media_pend),
+    .mapper(mapper_l[4:0]), .media_change(media_pend), .ram_clearing(ram_clearing),
     .pad(osd_enabled ? 7'd0 : game_pad),
     .rom_addr(cart_addr), .rom_rd(cart_rd),
     .rom_data(hole ? 8'hff : rom_do), .rom_ready(hole || rom_rdy),

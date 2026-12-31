@@ -14,6 +14,8 @@
 module dvi_tx #(
     parameter HDMI_AUDIO = 1,
     parameter SERIAL_RESET_SYNC = 0,
+    parameter SERIAL_RESET_NEG = 0,   // 1: the synchronised OSER10 reset is launched on the falling clk_pix5 edge (the
+                                      //    OSER10 RESET recovery check is a half cycle from the rising edge)
     parameter H_TOTAL = 819,
     parameter ACTIVE_X = 152,
     parameter ACTIVE_Y = 42,
@@ -139,17 +141,30 @@ tmds_encoder #(.CHANNEL(2)) enc2 (
 wire [2:0] ser_reset;
 generate
     if (SERIAL_RESET_SYNC != 0) begin : g_serial_reset
-        reg reset_meta = 1'b1;
-        (* syn_preserve = 1, syn_keep = 1 *) reg reset_sync = 1'b1;
-        always @(posedge clk_pix5 or negedge resetn)
-            if (!resetn) begin
-                reset_meta <= 1'b1;
-                reset_sync <= 1'b1;
-            end else begin
-                reset_meta <= 1'b0;
-                reset_sync <= reset_meta;
-            end
-        assign ser_reset = {3{reset_sync}};
+        // One synchroniser per OSER10 (kept apart) so each sits next to its serialiser: the RESET
+        // recovery check of the OSER10 is only a half clk_pix5 cycle.
+        (* syn_preserve = 1, syn_keep = 1 *) reg [2:0] reset_meta = 3'b111;
+        (* syn_preserve = 1, syn_keep = 1 *) reg [2:0] reset_sync = 3'b111;
+        if (SERIAL_RESET_NEG != 0) begin : g_neg
+            always @(negedge clk_pix5 or negedge resetn)
+                if (!resetn) begin
+                    reset_meta <= 3'b111;
+                    reset_sync <= 3'b111;
+                end else begin
+                    reset_meta <= 3'b000;
+                    reset_sync <= reset_meta;
+                end
+        end else begin : g_pos
+            always @(posedge clk_pix5 or negedge resetn)
+                if (!resetn) begin
+                    reset_meta <= 3'b111;
+                    reset_sync <= 3'b111;
+                end else begin
+                    reset_meta <= 3'b000;
+                    reset_sync <= reset_meta;
+                end
+        end
+        assign ser_reset = reset_sync;
     end else begin : g_pixel_reset
         assign ser_reset = {3{~resetn}};
     end

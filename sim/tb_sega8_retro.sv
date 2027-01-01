@@ -225,8 +225,10 @@ module tb_sega8_retro;
         load_and_wait(32768, 8'd1);
         check(dut.codemasters == 1 && dut.mapper_l == 8'd2, "Codemasters header rule matched, Auto picks board 2");
         image[16'h7fe3] = 8'h96;
+        wait (!dut.media_pend);                         // the previous cartridge has run 32 clocks: media_change is low again
         dut.machine.cart_ram.mem[5] = 8'h5a; dut.machine.cart_ram.mem[15'h7fff] = 8'ha5;   // pretend the last game saved
         load_and_wait(32768, 8'd1);
+        wait (!dut.ram_clearing && !dut.media_pend);   // the sweep holds the console in reset for 32768 clocks
         check(dut.machine.cart_ram.mem[5] == 8'h00 && dut.machine.cart_ram.mem[15'h7fff] == 8'h00, "new cartridge wipes the cartridge RAM");
         check(dut.codemasters == 0 && dut.mapper_l == 8'd0, "0x96 does not match, Auto picks Sega");
         image[16'h7fe3] = 8'h93; image[16'h7fe0] = 8'h0a;

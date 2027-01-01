@@ -119,9 +119,9 @@ sega8_companion u_companion (
 );
 
 // Pads. Companion delivers an Xbox BLE pad with the button order fixed to 0 (as for the NES port):
-// joy[8] = A, joy[0] = B and left stick click, joy[1] = X, joy[9] = right stick click,
-// joy[3] = Start (not sent by an Xbox pad: Menu opens the OSD), joy[4..7] = up/down/left/right.
-// Button 1 = A, Button 2 = B or X, Start (GG Start / SMS Pause) = joy[3] or the right stick click.
+// joy[8] = A, joy[0] = B, joy[1] = Y, joy[9] = X (Companion button order 0),
+// joy[3] = Start (Xbox Menu button, Companion v2.2.12 and later), joy[4..7] = up/down/left/right.
+// Button 1 = A, Button 2 = B or Y, Start (GG Start / SMS Pause) = joy[3] (Xbox Menu) or joy[9] (X).
 // Both pads drive the one console port.
 function [6:0] to_pad(input [11:0] j);
     to_pad = {j[3] | j[9], j[0] | j[1], j[8], j[7], j[6], j[5], j[4]};   // Start, B2, B1, Right, Left, Down, Up

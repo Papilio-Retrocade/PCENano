@@ -568,17 +568,24 @@ Branch `retrocade-sega8`. Build with `gw_sh tools/build_retrocade_sega8.tcl`; th
 `impl/pnr/sega8_retrocade.bin`. Top: `rtl/retrocade/top_retrocade_sega8.sv`, pin check: `tools/check_pins.py`
 (papilio-works) reports all 54 ports constrained.
 
-Status: bench-tested from SRAM with PCEGT's diagnostic cartridges only (GG test cart at LCD 3x, SMS test cart
-at 640 wide, HDMI colour bars with no cartridge). Real games, sound, Pause and the Board overrides are not
-yet bench-tested. The menu offers Game Gear cartridge (`.gg`), Master System cartridge (`.sms .sg .bin`),
-Board (auto or one of 26 mappers), GG zoom (LCD 3x or full frame), Scanlines, Volume and Reset. Set the
-Board, then press Reset, if a game needs it; Codemasters carts are detected automatically and a
-512-byte copier header is skipped.
+Status: bench-tested from SRAM with real games (Columns, Micro Machines, Defenders of Oasis on Game Gear; the
+homebrew Cross Horde and Sudoku) and a flash boot after OTA. The menu offers Game Gear cartridge (`.gg`),
+Master System cartridge (`.sms .sg .bin`), Board (auto or one of 26 mappers), GG zoom (LCD 3x or full frame),
+Scanlines, Volume and Reset. Set the Board, then press Reset, if a game needs it; Codemasters carts are
+detected automatically and a 512-byte copier header is skipped.
 
-Resources (Retrocade build): logic about 8.8k / 20.7k, BSRAM 46 / 46, 16-bit SDRAM single channel read path
-at 26.87 MHz with the chip clock at 180 degrees. Known issue: two clk_serial recovery violations
-(about -0.87 ns) on the OSER10 reset; HDMI works on the bench.
-Saves: cartridge RAM lives in block RAM, so it survives a console reset but not power-off or a new core load.
+Controls (USB/Bluetooth pad through the Companion): A is button 1, B or Y is button 2, Start (the Menu
+button of an Xbox pad) is Game Gear Start and Master System Pause; X also acts as Start.
+
+Resources (Retrocade build): logic 9,020 / 20,736 (44 %), BSRAM 46 / 46, 16-bit SDRAM single channel read
+path at 26.87 MHz with the chip clock at 180 degrees. Timing: 0 setup and 0 hold violations; the OSER10
+reset is a documented false path in `constraints/retrocade/sega8.sdc` (per-serialiser reset synchronisers).
+Saves: cartridge RAM lives in block RAM, so it survives a console reset but not power-off; a new cartridge
+load clears cartridge RAM and EEPROM.
+Known limits: no SD saves, NTSC only, no FM sound, no SG-1000, no PAL, no link cable. Full frame zoom
+stretches the 160x144 picture wide. The Micro Machines title screen scroll looks odd and was not compared
+with a reference emulator. Not bench-tested: Pause on an SMS game, Game Gear stereo by ear, SMS-mode Game
+Gear, Defenders of Oasis save surviving Reset, power-cycle boot from flash.
 
 Licence: the combined core is GPL-3.0 because of JT89 (GPL-3.0). The T80 BSD-style notice is kept in its
 source. The VDP files carry no licence header, the same as upstream smstang. Sources: nand2mario/smstang

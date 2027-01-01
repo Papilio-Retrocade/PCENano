@@ -11,7 +11,12 @@ entity HUC6270 is
 		-- that extra delay captures the NEXT slot's data instead of the one the
 		-- address belonged to. Set VRAM_FAST /= 0 when RAM_A/RAM_DI are backed
 		-- by BSRAM instead of the SDRAM controller.
-		VRAM_FAST : integer := 0
+		VRAM_FAST : integer := 0;
+		-- Clocks from the DCK_CE edge to the late capture (CAP_CE) when VRAM_FAST = 0.
+		-- 2 = SDRAM build (unchanged). The DDR3 build raises it; the memory
+		-- bridge then has to present the data at a fixed latency of CAP_DELAY + 3 clocks
+		-- after the address (see docs/pce-ddr3-step0.md). Valid range 2 to 8.
+		CAP_DELAY : integer := 2
 	);
 	port( 
 		CLK		: in std_logic;
@@ -203,6 +208,7 @@ architecture rtl of HUC6270 is
 	type slot_t is ( CPU, BAT, CG0, CG1, SG0, SG1, SG2, SG3, NOP );
 	signal SLOT				: slot_t;
 	signal DCK_CE_D1 : std_logic := '0';
+	signal DCK_SR    : std_logic_vector(7 downto 0) := (others => '0');
 	signal CAP_CE    : std_logic := '0';
 	signal SLOT_Q    : slot_t;
 	signal BG_X_SKIP : std_logic := '0';
@@ -698,10 +704,11 @@ process(CLK)
 begin
 	if rising_edge(CLK) then
 		DCK_CE_D1 <= DCK_CE;
+		DCK_SR <= DCK_SR(6 downto 0) & DCK_CE;
 		if VRAM_FAST /= 0 then
 			CAP_CE <= DCK_CE;        -- haut 1 CLK après le front DCK_CE (BSRAM)
 		else
-			CAP_CE <= DCK_CE_D1;     -- haut 2 CLK après le front DCK_CE (SDRAM)
+			CAP_CE <= DCK_SR(CAP_DELAY - 2);  -- CAP_DELAY = 2: as DCK_CE_D1, high 2 CLK after the DCK_CE edge (SDRAM)
 		end if;
 		if DCK_CE = '1' then
 			SLOT_Q <= SLOT;           -- slot qui vient de se terminer

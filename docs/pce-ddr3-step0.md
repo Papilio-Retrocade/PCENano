@@ -109,3 +109,28 @@ remaining step-0 question.
 - 5.37 and 7.16 MHz fit the DDR3 for one VDC; 10.74 MHz misses by 1 to 2 pclk; SuperGrafx needs the bank-aware scheduler and then
   fits only 5.37 MHz with margin.
 - Block RAM: 2 needed; up to 5 are probably in the VDC arrays; one synthesis run (no place and route) confirms.
+
+## 5. Synthesis-only result (Jan 1 2027, Gowin 1.9.11.03, `run syn` of `tools/build_retrocade.tcl`, no place and route, nothing loaded)
+
+Corrects section 3. The baseline synthesis of this branch reproduces the Dec 31 numbers (BSRAM 46, 6,009 registers, 8,369 LUT, 74 SSRAM).
+
+| Variant (only `huc6270.vhd` changed) | BSRAM | Registers | LUT | ALU | SSRAM |
+|---|---|---|---|---|---|
+| baseline | 46 | 6,009 | 8,369 | 1,130 | 74 |
+| `REGS` forced to registers | 46 | 6,009 | 8,369 | 1,130 | 74 |
+| `SPR_CACHE` forced to registers | 42 | 8,241 | 9,558 | 1,135 | 66 |
+| **`SPR_CACHE` in distributed RAM** (`syn_ramstyle`) | **42** | 5,923 | 8,502 | 1,131 | 114 |
+
+- **The VDC arrays are in block RAM, but only one of them**: the sprite cache `SPR_CACHE` (32 sprites here, `MAX_SPRITES` 32 in the
+  core) takes **2 BSRAM per VDC**. `REGS` is not in block RAM (no change). So the "up to 5" of section 3 is **4**, and the one
+  block left in VDC0 is something else (VDC0 still shows 1 own BSRAM, VDC1 none).
+- **Registers are far too expensive** (+2,232 registers, +1,189 LUT); **distributed RAM is cheap**: **+133 LUT, +1 ALU, +40 SSRAM,
+  -86 registers**, about **+175 logic** in total (0.8% of the device).
+- The line buffer merge in section 3 is **not possible**: each sprite line buffer uses both ports (write from the sprite pipe,
+  read and clear from the output), so two buffers cannot share one block. Dropped.
+- Result: **46 -> 42 BSRAM**. The DDR3 controller and PHY need 1 (NES) to 2 (SNES), so **the build would end at 43 to 44 of 46**,
+  2 to 3 blocks spare, at about 11,200 to 11,600 logic (54 to 56%) with the DDR3 delta of the NES and SNES builds.
+- The attribute is committed in `huc6270.vhd` on this branch. It changes the SDRAM netlist too. **Not verified functionally**:
+  a RAM cannot keep the reset-all that the sprite cache has (`SPR_CACHE <= (others => ...)` on reset), which synthesis drops; the
+  entries are written during sprite evaluation before they are read, so it should not matter, but it has to be shown with the
+  differential simulation (`sim/run_ddr3_latency_sweep.sh`) before a build is trusted. Place and route (timing, fit) is not done.

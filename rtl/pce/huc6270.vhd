@@ -277,6 +277,10 @@ architecture rtl of HUC6270 is
 	end record;
 	type SpriteCache_t is array (0 to MAX_SPRITES-1) of Sprite_r;
 	signal SPR_CACHE		: SpriteCache_t;
+	-- Sprite cache in distributed RAM (SSRAM), not block RAM: frees 2 BSRAM per VDC for the DDR3 controller
+	-- (step 0 synthesis: BSRAM 46 -> 42, LUT +133, SSRAM +40).
+	attribute syn_ramstyle : string;
+	attribute syn_ramstyle of SPR_CACHE : signal is "distributed_ram";
 	signal SPR				: Sprite_r;
 	signal SPR_EVAL 		: std_logic;
 	signal SPR_EVAL_X		: unsigned(7 downto 0);
